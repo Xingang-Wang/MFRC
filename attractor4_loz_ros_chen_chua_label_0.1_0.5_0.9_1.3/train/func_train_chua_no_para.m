@@ -4,7 +4,7 @@ rng(rng_num);
 drive_num=1;
 
 %data_num=test_num;
-numCopies = 3;  % 需要复制的次数
+numCopies =1;  % 需要复制的次数
 testdata = repmat(testdata, numCopies, 1);
 testnum=size(testdata,1)/4;
 %%
@@ -84,44 +84,17 @@ for t = 1:test_Len-1
      end  
     u(4,1)=testdata(4*(i+1),1+t);
 end
-group1=testdata(4*i+1,1:testLen);
-group2=Y1(1,:);
-groupa=testdata(4*i+2,1:testLen);
-groupb=Y1(2,:);
-groupm=testdata(4*i+3,1:testLen);
-groupn=Y1(3,:);
-
-% 计算均值和标准差
-mean1 = mean(group1);
-mean2 = mean(group2);
-meana = mean(groupa);
-meanb = mean(groupb);
-meanm = mean(groupm);
-meann = mean(groupn);
-
-std1 = std(group1);
-std2 = std(group2);
-stda = std(groupa);
-stdb = std(groupb);
-stdm = std(groupm);
-stdn = std(groupn);
+% figure
+% plot3(testdata(4*i+1,500:testLen),testdata(4*i+2,500:testLen),testdata(4*i+3,500:testLen),'r-');
+% hold on;
+% plot3(Y1(1,500:end),Y1(2,500:end),Y1(3,500:end),'b-');
 
 
-% 计算合并标准差
-pooled_std1 = sqrt(((length(group1) - 1) * std1^2 + (length(group2) - 1) * std2^2) / (length(group1) + length(group2) - 2));
-
-% 计算Cohen's d
-cohens_d1 = (mean1 - mean2) / pooled_std1;
- % 计算合并标准差
-pooled_stda = sqrt(((length(groupa) - 1) * stda^2 + (length(groupb) - 1) * stdb^2) / (length(groupa) + length(groupb) - 2));
-
-% 计算Cohen's d
-cohens_da = (meana - meanb) / pooled_stda;
-% 计算合并标准差
-pooled_stdm = sqrt(((length(groupm) - 1) * stdm^2 + (length(groupn) - 1) * stdn^2) / (length(groupm) + length(groupn) - 2));
-% 计算Cohen's d
-cohens_dm = (meanm - meann) / pooled_stdm;
-rmse_dynamic=rmse_dynamic+abs(cohens_d1)+abs(cohens_da)+abs(cohens_dm);
+Dv=func_calculate_DV(testdata(4*(i+1)-3:4*(i+1)-1,1:test_Len)',Y1')
+rmse_dynamic=rmse_dynamic+Dv;
+% rmse_dynamic=rmse_dynamic+mean(abs(Y1(3,300:testLen)-testdata(4*i+3,300:testLen)))+...
+%     mean(abs(Y1(2,300:testLen)-testdata(4*i+2,300:testLen)))+...
+%     mean(abs(Y1(1,300:testLen)-testdata(4*i+1,300:testLen)));
 end
 rmse_dynamic=rmse_dynamic/testnum;
 rmse=rmse_dynamic;
